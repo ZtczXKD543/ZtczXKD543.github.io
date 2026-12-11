@@ -753,8 +753,9 @@ input,textarea,select{font-family:inherit;font-size:15px}
   .strip{grid-template-columns:1fr}
   .carousel-item{flex-basis:calc(100% / 2 - 8px)}
   .hero-card{height:auto}
-  .hero-slide{position:relative;grid-template-columns:1fr;display:none}
-  .hero-slide.active{display:grid}
+  .hero-track{display:grid}
+  .hero-slide{position:relative;grid-area:1/1;grid-template-columns:1fr;display:grid;opacity:0;visibility:hidden;pointer-events:none}
+  .hero-slide.active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
   .hero-media{height:270px;order:-1}
   .hero-copy{padding:26px 22px 58px}
   .hero-dots{left:22px;bottom:16px}
@@ -762,6 +763,9 @@ input,textarea,select{font-family:inherit;font-size:15px}
 @media(max-width:820px){
   .nav{position:fixed;top:68px;left:14px;right:14px;flex-direction:column;background:var(--card);border-radius:16px;padding:8px;box-shadow:0 20px 40px -15px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform:translateY(-8px);transition:.2s;border:1px solid var(--line);z-index:70}
   .nav.open{opacity:1;pointer-events:auto;transform:none}
+  .top-actions{margin-left:auto;flex-shrink:0}
+  .brand{flex:1;min-width:0}
+  .brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .burger{display:flex}
   .brand-tag{display:none}
 }
@@ -964,6 +968,7 @@ const SVG_ICONS = {
 let slideIdx = 0, activeCat = 0, adminTab = 'services', heroTimer = null;
 let cart = [];
 let deliveryType = 'Paket Servis (Adrese Teslim)';
+let paymentMethod = 'Nakit';
 let customerName = '';
 let customerAddress = '';
 let customerNote = '';
@@ -1443,6 +1448,13 @@ function updateCartUI() {
         <button type="button" class="delivery-opt ${!isDelivery ? 'active' : ''}" onclick="setDeliveryType('Mağazadan Gel-Al')">Mağazadan Gel-Al</button>
       </div>
       <div class="order-field">
+        <label>Ödeme Yöntemi</label>
+        <div class="delivery-toggle">
+          <button type="button" class="delivery-opt ${paymentMethod === 'Nakit' ? 'active' : ''}" onclick="setPaymentMethod('Nakit')">Nakit</button>
+          <button type="button" class="delivery-opt ${paymentMethod === 'Kredi Kartı' ? 'active' : ''}" onclick="setPaymentMethod('Kredi Kartı')">Kredi Kartı</button>
+        </div>
+      </div>
+      <div class="order-field">
         <label>Adınız Soyadınız</label>
         <input type="text" placeholder="Örn: Ahmet Yılmaz" value="${esc(customerName)}" oninput="customerName=this.value">
       </div>
@@ -1481,6 +1493,11 @@ function setDeliveryType(type) {
   updateCartUI();
 }
 
+function setPaymentMethod(method) {
+  paymentMethod = method;
+  updateCartUI();
+}
+
 function sendWhatsAppOrder(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   if (!cart.length || waSending) return;
@@ -1507,6 +1524,7 @@ function sendWhatsAppOrder(e) {
   }
   if (total > 0) lines.push(`Tahmini Toplam Tutar: ${total}${cur}`);
   lines.push(`Teslimat Şekli: ${deliveryType}`);
+  lines.push(`Ödeme Yöntemi: ${paymentMethod}`);
   if (customerName.trim()) lines.push(`Müşteri: ${customerName.trim()}`);
   if (deliveryType.startsWith('Paket') && customerAddress.trim()) {
     lines.push(`Adres: ${customerAddress.trim()}`);
